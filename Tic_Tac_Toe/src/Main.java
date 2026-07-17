@@ -31,6 +31,7 @@ public class Main {
         createBoard(gameBoard);
 
         Scanner scan = new Scanner(System.in);
+        Random random = new Random();
         while (true) {
 
             System.out.println("Please choose a placement spot (1-9)");
@@ -41,6 +42,8 @@ public class Main {
                 playerPosition = scan.nextInt();
             }
             placement(gameBoard, playerPosition, "Player");
+            createBoard(gameBoard);
+            System.out.println(" ");
             String result = winCondition();
             if(!result.isEmpty()) {
                 System.out.println(result);
@@ -48,7 +51,6 @@ public class Main {
             }
 
             // Currently the AI/CPU is currently picking random numbers and if the spot is free, it can be placed
-            Random random = new Random();
             int otherPosition = random.nextInt(9) + 1;
             // Making sure the spot is not taken from either the Player or AI
             while(playerPositions.contains(otherPosition) || aiPositions.contains(otherPosition)) {
