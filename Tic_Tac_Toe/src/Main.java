@@ -16,18 +16,18 @@ public class Main {
 
         createBoard(gameBoard);
 
+        Scanner scan = new Scanner(System.in);
         while (true) {
 
-            Scanner scan = new Scanner(System.in);
             System.out.println("Please choose a placement spot (1-9)");
             int playerPosition = scan.nextInt();
             while(playerPositions.contains(playerPosition) || otherPlayerPositions.contains(playerPosition)) {
                 System.out.println("Spot is already taken. Please choose another position");
                 playerPosition = scan.nextInt();
             }
-            placmenet(gameBoard, playerPosition, "Player");
+            placement(gameBoard, playerPosition, "Player");
             String result = winCondition();
-            if(result.length() > 0) {
+            if(!result.isEmpty()) {
                 System.out.println(result);
                 break;
             }
@@ -37,11 +37,11 @@ public class Main {
             while(playerPositions.contains(otherPosition) || otherPlayerPositions.contains(otherPosition)) {
                 otherPosition = random.nextInt(9) + 1;
             }
-            placmenet(gameBoard, otherPosition, "other");
+            placement(gameBoard, otherPosition, "other");
             createBoard(gameBoard);
 
             result = winCondition();
-            if(result.length() > 0) {
+            if(!result.isEmpty()) {
                 System.out.println(result);
                 break;
             }
@@ -57,7 +57,7 @@ public class Main {
         }
     }
 
-    public static void placmenet(char[][] gameBoard, int position, String user) {
+    public static void placement(char[][] gameBoard, int position, String user) {
 
         char symbol = ' ';
 
@@ -103,18 +103,18 @@ public class Main {
 
     public static String winCondition() {
 
-        List topRow = Arrays.asList(1, 2, 3);
-        List middleRow = Arrays.asList(4, 5, 6);
-        List bottomRow = Arrays.asList(7, 8, 9);
+        List<Integer> topRow = Arrays.asList(1, 2, 3);
+        List<Integer> middleRow = Arrays.asList(4, 5, 6);
+        List<Integer> bottomRow = Arrays.asList(7, 8, 9);
 
-        List leftColumn = Arrays.asList(1, 4, 7);
-        List middleColumn = Arrays.asList(2, 5, 8);
-        List rightColumn = Arrays.asList(3, 6, 9);
+        List<Integer> leftColumn = Arrays.asList(1, 4, 7);
+        List<Integer> middleColumn = Arrays.asList(2, 5, 8);
+        List<Integer> rightColumn = Arrays.asList(3, 6, 9);
 
-        List leftDiagonal = Arrays.asList(1, 5, 9);
-        List rightDiagonal = Arrays.asList(3, 5, 7);
+        List<Integer> leftDiagonal = Arrays.asList(1, 5, 9);
+        List<Integer> rightDiagonal = Arrays.asList(3, 5, 7);
 
-        List<List>  winConditions = new ArrayList<List>();
+        List<List>  winConditions = new ArrayList<>();
         winConditions.add(topRow);
         winConditions.add(middleRow);
         winConditions.add(bottomRow);
@@ -131,9 +131,10 @@ public class Main {
                 return "Congrats you won";
             } else if (otherPlayerPositions.containsAll(l)) {
                 return "A.I wins";
-            } else if (playerPositions.size() + otherPlayerPositions.size() == 9) {
-                return "Draw";
             }
+        }
+        if (playerPositions.size() + otherPlayerPositions.size() == 9) {
+            return "Draw";
         }
         return "";
     }
