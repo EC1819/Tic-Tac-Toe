@@ -1,12 +1,10 @@
-import java.lang.reflect.Array;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Random;
-import java.util.Scanner;
+import java.util.*;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
+
+    static ArrayList<Integer> playerPositions =new ArrayList<Integer>();
+    static ArrayList<Integer> otherPlayerPositions =new ArrayList<Integer>();
+
     public static void main(String[] args) {
 
         char[][] gameBoard = {
@@ -22,13 +20,31 @@ public class Main {
 
             Scanner scan = new Scanner(System.in);
             System.out.println("Please choose a placement spot (1-9)");
-            int position = scan.nextInt();
-            placmenet(gameBoard, position, "Player");
+            int playerPosition = scan.nextInt();
+            while(playerPositions.contains(playerPosition) || otherPlayerPositions.contains(playerPosition)) {
+                System.out.println("Spot is already taken. Please choose another position");
+                playerPosition = scan.nextInt();
+            }
+            placmenet(gameBoard, playerPosition, "Player");
+            String result = winCondition();
+            if(result.length() > 0) {
+                System.out.println(result);
+                break;
+            }
 
             Random random = new Random();
             int otherPosition = random.nextInt(9) + 1;
+            while(playerPositions.contains(otherPosition) || otherPlayerPositions.contains(otherPosition)) {
+                otherPosition = random.nextInt(9) + 1;
+            }
             placmenet(gameBoard, otherPosition, "other");
             createBoard(gameBoard);
+
+            result = winCondition();
+            if(result.length() > 0) {
+                System.out.println(result);
+                break;
+            }
         }
     }
 
@@ -47,8 +63,10 @@ public class Main {
 
         if(user.equals("Player")) {
             symbol = 'X';
+            playerPositions.add(position);
         } else {
             symbol = 'O';
+            otherPlayerPositions.add(position);
         }
         switch (position) {
             case 1:
@@ -83,7 +101,7 @@ public class Main {
         }
     }
 
-    public static void winCondition() {
+    public static String winCondition() {
 
         List topRow = Arrays.asList(1, 2, 3);
         List middleRow = Arrays.asList(4, 5, 6);
@@ -95,5 +113,28 @@ public class Main {
 
         List leftDiagonal = Arrays.asList(1, 5, 9);
         List rightDiagonal = Arrays.asList(3, 5, 7);
+
+        List<List>  winConditions = new ArrayList<List>();
+        winConditions.add(topRow);
+        winConditions.add(middleRow);
+        winConditions.add(bottomRow);
+
+        winConditions.add(leftColumn);
+        winConditions.add(middleColumn);
+        winConditions.add(rightColumn);
+
+        winConditions.add(leftDiagonal);
+        winConditions.add(rightDiagonal);
+
+        for(List l : winConditions) {
+            if(playerPositions.containsAll(l)) {
+                return "Congrats you won";
+            } else if (otherPlayerPositions.containsAll(l)) {
+                return "A.I wins";
+            } else if (playerPositions.size() + otherPlayerPositions.size() == 9) {
+                return "Draw";
+            }
+        }
+        return "";
     }
 }
