@@ -49,7 +49,7 @@ public class Main {
                 break;
             }
 
-            // Currently the AI/CPU is currently picking random numbers and if the spot is free, it can be placed
+            // The AI/CPU is currently using minimax to play optimally and be a challenge
             int otherPosition = bestMove();
             placement(gameBoard, otherPosition, "other");
             createBoard(gameBoard);
@@ -161,6 +161,7 @@ public class Main {
     }
 
     public static int minimax (boolean aiTurn, int depth) {
+        // Checking if the game has ended and if so determining a score depending on who won and at what depth
         String result = currentGameState();
         switch (result) {
             case "Player" -> {
@@ -177,8 +178,10 @@ public class Main {
         int bestScore;
 
         if (aiTurn) {
+            //On the AI's turn, it's trying to maximize it's score, and we want the placeholder to lose to a real score
             bestScore = Integer.MIN_VALUE;
         } else {
+            //It's the humans turn, and it's trying to minimize the AI's score, so any smaller score is better
             bestScore = Integer.MAX_VALUE;
         }
         for (int spot: openSpots()) {
