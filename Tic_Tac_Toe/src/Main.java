@@ -31,7 +31,6 @@ public class Main {
         createBoard(gameBoard);
 
         Scanner scan = new Scanner(System.in);
-        Random random = new Random();
         while (true) {
 
             System.out.println("Please choose a placement spot (1-9)");
@@ -51,11 +50,7 @@ public class Main {
             }
 
             // Currently the AI/CPU is currently picking random numbers and if the spot is free, it can be placed
-            int otherPosition = random.nextInt(9) + 1;
-            // Making sure the spot is not taken from either the Player or AI
-            while(playerPositions.contains(otherPosition) || aiPositions.contains(otherPosition)) {
-                otherPosition = random.nextInt(9) + 1;
-            }
+            int otherPosition = bestMove();
             placement(gameBoard, otherPosition, "other");
             createBoard(gameBoard);
 
@@ -130,12 +125,94 @@ public class Main {
             if(playerPositions.containsAll(integers)) {
                 return "Congrats you won";
             } else if (aiPositions.containsAll(integers)) {
-                return "A.I wins";
+                return "The A.I wins";
             }
         }
         if (playerPositions.size() + aiPositions.size() == 9) {
             return "Draw";
         }
         return "";
+    }
+
+    // Go through all the spots and check if they are free and add them to a list
+    public static List<Integer> openSpots() {
+        List<Integer> spots = new ArrayList<>();
+        for (int i = 1; i <= 9; i++) {
+            if (!playerPositions.contains(i) && !aiPositions.contains(i)) {
+                spots.add(i);
+            }
+        }
+        return spots;
+    }
+
+    // Dictating if the Player or AI won or if a draw occurred
+    public static String currentGameState() {
+        for(List<Integer> integers : winConditions) {
+            if(playerPositions.containsAll(integers)) {
+                return "Player";
+            } else if (aiPositions.containsAll(integers)) {
+                return "AI";
+            }
+        }
+        if (playerPositions.size() + aiPositions.size() == 9) {
+            return "Draw";
+        }
+        return "";
+    }
+
+    public static int minimax (boolean aiTurn, int depth) {
+        String result = currentGameState();
+        switch (result) {
+            case "Player" -> {
+                return -10 + depth;
+            }
+            case "AI" -> {
+                return 10 - depth;
+            }
+            case "Draw" -> {
+                return 0;
+            }
+        }
+
+        int bestScore;
+
+        if (aiTurn) {
+            bestScore = Integer.MIN_VALUE;
+        } else {
+            bestScore = Integer.MAX_VALUE;
+        }
+        for (int spot: openSpots()) {
+            if (aiTurn) {
+                aiPositions.add(spot);
+            } else {
+                playerPositions.add(spot);
+            }
+            int score = minimax(!aiTurn, depth + 1);
+
+            if (aiTurn) {
+                aiPositions.remove(Integer.valueOf(spot));
+            } else {
+                playerPositions.remove(Integer.valueOf(spot));
+            }
+
+            bestScore = aiTurn ? Math.max(bestScore, score) : Math.min(bestScore, score);
+        }
+        return bestScore;
+    }
+
+    public static int bestMove() {
+        int bestScore = Integer.MIN_VALUE;
+        int bestMove = -1;
+        for (int spot: openSpots()) {
+            aiPositions.add(spot);
+            int score = minimax(false, 0);
+            aiPositions.remove(Integer.valueOf(spot));
+
+            if (score > bestScore) {
+                bestScore = score;
+                bestMove = spot;
+            }
+        }
+        return bestMove;
     }
 }
